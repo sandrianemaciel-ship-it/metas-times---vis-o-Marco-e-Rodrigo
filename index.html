@@ -345,7 +345,7 @@ function renderTimeCard(nome, meta, isInvictus) {
 
       <div style="margin-bottom:14px">
         <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-2);margin-bottom:6px">
-          <span>Realizado: <strong style="color:var(--ink)">${fmtBRLfull(meta.realizadoFat)}</strong></span>
+          <span>Realizado (vendas): <strong style="color:var(--ink)">${fmtBRLfull(meta.realizadoVendas)}</strong></span>
           <span>Meta: <strong style="color:var(--ink)">${meta.previsto > 0 ? fmtBRLfull(meta.previsto) : '\u2014 a definir'}</strong></span>
         </div>
         <div style="background:var(--bg-3);border-radius:6px;height:14px;overflow:hidden;position:relative;border:1px solid var(--border)">
@@ -497,7 +497,7 @@ function renderInsights() {
     if (d.pctFat > 0) {
       const dpp = _ppD(d.pctFat, p ? p.pctFat : null);
       const trend = dpp != null ? ` (${dpp>=0?'+':''}${dpp.toFixed(1)} p.p.${mesAntTxt})` : '';
-      if (d.pctFat < 80) push(alertas, d.pctFat < 70 ? 3 : 2, `${t} abaixo da meta`, `Atingimento de ${d.pctFat.toFixed(1)}%${trend}. Realizado ${fmtBRL(d.realizadoFat)} de ${fmtBRL(d.previsto)}.`);
+      if (d.pctFat < 80) push(alertas, d.pctFat < 70 ? 3 : 2, `${t} abaixo da meta`, `Atingimento de ${d.pctFat.toFixed(1)}%${trend}. Realizado ${fmtBRL(d.realizadoVendas)} de ${fmtBRL(d.previsto)}.`);
       else if (d.pctFat >= 100) push(destaques, 1, `${t} bateu a meta`, `Atingimento de ${d.pctFat.toFixed(1)}%${trend}.`);
     }
     // Time de reativação (sem meta de faturamento)
@@ -647,6 +647,18 @@ function renderInsights() {
   `;
 }
 
+
+// Atingimento = vendas (pedidos) ÷ meta budget, para todos os meses
+(function () {
+  const base = window.trocarAba;
+  window.trocarAba = function (aba) {
+    for (const m in METAS) for (const t in METAS[m]) {
+      const d = METAS[m][t];
+      if (d && d.previsto > 0) d.pctFat = Math.round(10000 * (d.realizadoVendas || 0) / d.previsto) / 100;
+    }
+    return base(aba);
+  };
+})();
 document.getElementById('timesContent').innerHTML = '<div id="carregando" style="padding:60px 0;text-align:center;color:var(--ink-2)">Carregando…</div>';
 </script>
 <script src="times-cofre.js"></script>
